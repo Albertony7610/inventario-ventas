@@ -1,0 +1,369 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stockly | Inventario y Ventas</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap');
+
+:root {
+  --bg:#f5f7fb;
+  --white:#fff;
+  --primary:#635bdb;
+  --primary-light:#eeedff;
+  --text:#20243a;
+  --muted:#9298aa;
+  --border:#edf0f5;
+  --green:#16a477;
+  --red:#e45d70;
+  --shadow:0 5px 25px rgba(32,36,58,.045);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text)}
+button,input,select{font:inherit}
+button{cursor:pointer}
+.layout{display:flex;min-height:100vh}
+.sidebar{width:245px;background:#fff;border-right:1px solid var(--border);padding:27px 18px;position:fixed;inset:0 auto 0 0;z-index:10;display:flex;flex-direction:column}
+.brand{display:flex;align-items:center;gap:11px;padding:0 12px 35px;font-size:22px;font-weight:800;letter-spacing:-1px}
+.brand-icon{width:38px;height:38px;border-radius:12px;background:var(--primary);color:white;display:grid;place-items:center;font-size:20px}
+.nav-label{font-size:10px;color:#a5a9b7;font-weight:700;letter-spacing:1.4px;padding:0 13px;margin:12px 0}
+.nav{display:flex;align-items:center;gap:13px;padding:13px 14px;border-radius:11px;color:#7f8496;font-size:13px;font-weight:600;margin-bottom:5px;border:0;background:transparent;text-align:left;width:100%}
+.nav:hover,.nav.active{background:var(--primary-light);color:var(--primary)}
+.nav span{font-size:17px;width:20px;text-align:center}
+.sidebar-bottom{margin-top:auto;background:#f7f6ff;border-radius:14px;padding:16px;font-size:12px;color:#77739e;line-height:1.6}
+.sidebar-bottom strong{display:block;color:var(--primary);margin-bottom:4px}
+.main{margin-left:245px;width:calc(100% - 245px);padding:28px 36px 45px}
+.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:30px}
+.welcome h1{font-size:24px;letter-spacing:-.8px}
+.welcome p{color:var(--muted);font-size:12px;margin-top:5px}
+.profile{display:flex;align-items:center;gap:11px}
+.avatar{width:39px;height:39px;background:#e9e7ff;color:var(--primary);border-radius:50%;display:grid;place-items:center;font-weight:800}
+.profile small{display:block;color:var(--muted);font-size:10px}
+.profile strong{font-size:12px}
+.page{display:none}
+.page.active{display:block}
+.section-title{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+.section-title h2{font-size:18px;letter-spacing:-.5px}
+.section-title p{font-size:12px;color:var(--muted);margin-top:4px}
+.btn{border:0;border-radius:9px;padding:11px 16px;font-size:12px;font-weight:700;transition:.2s}
+.btn-primary{background:var(--primary);color:white;box-shadow:0 4px 12px #635bdb30}
+.btn-primary:hover{background:#5149c5;transform:translateY(-1px)}
+.btn-light{background:#f1f2f8;color:#5c6072}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:17px;margin-bottom:22px}
+.stat{background:white;border:1px solid var(--border);border-radius:15px;padding:20px;box-shadow:var(--shadow)}
+.stat-top{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:11px;font-weight:600}
+.stat-icon{width:35px;height:35px;display:grid;place-items:center;border-radius:10px;font-size:17px}
+.purple{background:#eeedff;color:#635bdb}
+.green{background:#e6f7f1;color:#16a477}
+.orange{background:#fff3e5;color:#e99b38}
+.red{background:#fff0f1;color:#e45d70}
+.stat h2{font-size:25px;margin-top:15px;letter-spacing:-1px}
+.stat p{font-size:10px;color:var(--muted);margin-top:5px}
+.content-grid{display:grid;grid-template-columns:1.5fr 1fr;gap:18px;margin-bottom:20px}
+.panel{background:white;border:1px solid var(--border);border-radius:15px;padding:21px;box-shadow:var(--shadow);min-width:0}
+.panel-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+.panel-head h3{font-size:13px}
+.panel-head span{font-size:10px;color:var(--muted)}
+.chart{height:175px;display:flex;align-items:end;justify-content:space-around;gap:12px;padding:5px 8px 0;border-bottom:1px solid var(--border)}
+.bar-group{height:100%;display:flex;align-items:center;justify-content:end;flex-direction:column;gap:8px;flex:1}
+.bar{width:min(30px,70%);border-radius:7px 7px 2px 2px;background:#dcdafe;min-height:5px;transition:.3s}
+.bar:nth-child(1){background:#dcdafe}
+.bar-group:nth-child(3n) .bar{background:#635bdb}
+.bar-label{font-size:10px;color:var(--muted);padding-bottom:9px}
+.activity{display:flex;flex-direction:column;gap:17px}
+.activity-item{display:flex;align-items:center;gap:11px}
+.activity-icon{width:34px;height:34px;border-radius:10px;background:#f0efff;display:grid;place-items:center}
+.activity-info{flex:1}
+.activity-info strong{display:block;font-size:11px}
+.activity-info small{font-size:10px;color:var(--muted)}
+.activity-price{font-size:11px;font-weight:700;color:var(--green)}
+.table-panel{background:white;border:1px solid var(--border);border-radius:15px;padding:21px;box-shadow:var(--shadow);overflow:hidden}
+.table-tools{display:flex;gap:10px;align-items:center;margin-bottom:17px;flex-wrap:wrap}
+.search{flex:1;min-width:170px;border:1px solid var(--border);border-radius:9px;padding:10px 13px;font-size:11px;outline:none;background:#fafbfe}
+.search:focus,input:focus,select:focus{border-color:var(--primary)!important;outline:none}
+table{width:100%;border-collapse:collapse;text-align:left}
+th{font-size:10px;color:#a0a4b2;font-weight:700;padding:12px 10px;border-bottom:1px solid var(--border)}
+td{padding:14px 10px;border-bottom:1px solid #f2f3f7;font-size:11px}
+td strong{font-size:11px}
+.product-name{display:flex;align-items:center;gap:10px}
+.product-icon{width:34px;height:34px;border-radius:9px;background:#f1f0ff;display:grid;place-items:center;font-size:17px}
+.tag{padding:5px 9px;border-radius:20px;font-size:9px;font-weight:700}
+.tag-good{background:#e6f7f1;color:#15966c}
+.tag-low{background:#fff3e5;color:#d68b29}
+.tag-out{background:#fff0f1;color:#dc5366}
+.actions{display:flex;gap:5px}
+.action{border:0;background:#f3f3f9;color:#6d6b84;padding:6px 8px;border-radius:6px;font-size:10px}
+.empty{text-align:center;padding:30px;color:var(--muted);font-size:12px}
+.modal-bg{position:fixed;inset:0;background:#17172d70;z-index:50;display:none;align-items:center;justify-content:center;padding:15px}
+.modal-bg.open{display:flex}
+.modal{background:white;width:100%;max-width:440px;border-radius:17px;padding:25px;box-shadow:0 20px 80px #17172d35}
+.modal h3{font-size:17px;margin-bottom:5px}
+.modal>p{font-size:11px;color:var(--muted);margin-bottom:20px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.field{display:flex;flex-direction:column;gap:6px}
+.field.full{grid-column:1/-1}
+.field label{font-size:10px;font-weight:700;color:#74798c}
+.field input,.field select{padding:11px;border:1px solid var(--border);border-radius:8px;font-size:12px;width:100%;background:white}
+.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:22px}
+.sale-card{background:linear-gradient(120deg,#635bdb,#8b83ed);border-radius:16px;color:white;padding:25px;margin-bottom:20px}
+.sale-card p{font-size:12px;opacity:.8}
+.sale-card h2{font-size:29px;margin-top:9px}
+.sale-form{display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:12px;align-items:end;margin-bottom:20px}
+.sale-form label{font-size:10px;font-weight:700;color:#777;margin-bottom:6px;display:block}
+.sale-form input,.sale-form select{width:100%;padding:11px;border:1px solid var(--border);border-radius:9px;background:white;font-size:12px}
+.notice{padding:13px;background:#fff7e9;color:#a87625;border-radius:10px;font-size:11px;margin-bottom:17px}
+.footer{text-align:center;font-size:10px;color:#a4a7b3;margin-top:30px}
+@media(max-width:1050px){.stats{grid-template-columns:repeat(2,1fr)}.content-grid{grid-template-columns:1fr}}
+@media(max-width:650px){
+.sidebar{width:65px;padding:20px 8px}
+.brand{padding:0 5px 30px}.brand-name,.nav-label,.nav-text,.sidebar-bottom{display:none}
+.nav{justify-content:center;padding:13px 5px}.nav span{font-size:20px}
+.main{margin-left:65px;width:calc(100% - 65px);padding:22px 13px}
+.welcome h1{font-size:19px}.profile>div:last-child{display:none}
+.stats{gap:9px}.stat{padding:14px}.stat h2{font-size:21px}
+.table-panel{padding:13px;overflow-x:auto}
+table{min-width:530px}
+.sale-form{grid-template-columns:1fr 1fr}
+.section-title h2{font-size:16px}
+}
+</style>
+</head>
+<body>
+<div class="layout">
+<aside class="sidebar">
+  <div class="brand"><div class="brand-icon">S</div><span class="brand-name">stockly<span style="color:#635bdb">.</span></span></div>
+  <div class="nav-label">MENÚ PRINCIPAL</div>
+  <button class="nav active" data-page="dashboard"><span>▦</span><span class="nav-text">Dashboard</span></button>
+  <button class="nav" data-page="products"><span>📦</span><span class="nav-text">Productos</span></button>
+  <button class="nav" data-page="sales"><span>🛒</span><span class="nav-text">Ventas</span></button>
+  <button class="nav" data-page="history"><span>📋</span><span class="nav-text">Historial</span></button>
+  <div class="nav-label" style="margin-top:28px">SISTEMA</div>
+  <button class="nav" data-page="about"><span>⚙️</span><span class="nav-text">Información</span></button>
+  <div class="sidebar-bottom"><strong>✦ Stockly Pro</strong>Controla tu negocio de manera sencilla y organizada.</div>
+</aside>
+
+<main class="main">
+<header class="topbar">
+  <div class="welcome"><h1 id="greeting">¡Hola! 👋</h1><p>Esto es lo que sucede en tu tienda hoy.</p></div>
+  <div class="profile"><div class="avatar">A</div><div><strong>Administrador</strong><small>Panel de control</small></div></div>
+</header>
+
+<section class="page active" id="dashboard">
+  <div class="section-title"><div><h2>Resumen general</h2><p>Indicadores principales de tu negocio.</p></div><button class="btn btn-primary" onclick="openProduct()">+ Nuevo producto</button></div>
+  <div class="stats">
+    <div class="stat"><div class="stat-top">Productos registrados <span class="stat-icon purple">📦</span></div><h2 id="statProducts">0</h2><p>Artículos en catálogo</p></div>
+    <div class="stat"><div class="stat-top">Ventas realizadas <span class="stat-icon green">🛍️</span></div><h2 id="statSales">0</h2><p>Operaciones registradas</p></div>
+    <div class="stat"><div class="stat-top">Ingresos totales <span class="stat-icon orange">💰</span></div><h2 id="statIncome">$0.00</h2><p>Acumulado de ventas</p></div>
+    <div class="stat"><div class="stat-top">Stock bajo <span class="stat-icon red">⚠️</span></div><h2 id="statLow">0</h2><p>Productos con 5 unidades o menos</p></div>
+  </div>
+  <div class="content-grid">
+    <div class="panel"><div class="panel-head"><h3>Actividad de ventas</h3><span>Últimos 7 días</span></div><div class="chart" id="chart"></div></div>
+    <div class="panel"><div class="panel-head"><h3>Últimas operaciones</h3><span>Recientes</span></div><div class="activity" id="recent"></div></div>
+  </div>
+  <div class="table-panel"><div class="panel-head"><h3>Productos recientes</h3><button class="btn btn-light" onclick="navigate('products')">Ver todos →</button></div><div id="dashboardProducts"></div></div>
+</section>
+
+<section class="page" id="products">
+  <div class="section-title"><div><h2>Inventario de productos</h2><p>Administra los artículos de tu tienda.</p></div><button class="btn btn-primary" onclick="openProduct()">+ Agregar producto</button></div>
+  <div class="table-panel">
+    <div class="table-tools"><input class="search" id="productSearch" placeholder="⌕  Buscar producto o categoría..." oninput="renderProducts()"><select class="search" id="categoryFilter" onchange="renderProducts()" style="max-width:170px"><option value="">Todas las categorías</option><option>Electrónica</option><option>Accesorios</option><option>Hogar</option><option>Alimentos</option><option>Otros</option></select></div>
+    <div id="productTable"></div>
+  </div>
+</section>
+
+<section class="page" id="sales">
+  <div class="section-title"><div><h2>Registrar una venta</h2><p>Agrega productos y registra una operación.</p></div></div>
+  <div class="sale-card"><p>Ingresos acumulados</p><h2 id="salesTotal">$0.00</h2><p style="margin-top:7px">Total de ventas registradas</p></div>
+  <div class="table-panel">
+    <h3 style="font-size:14px;margin-bottom:18px">Nueva operación</h3>
+    <div class="sale-form">
+      <div><label>Producto</label><select id="saleProduct"></select></div>
+      <div><label>Cantidad</label><input id="saleQty" type="number" min="1" value="1"></div>
+      <div><label>Precio unitario</label><input id="salePrice" readonly placeholder="$0.00"></div>
+      <button class="btn btn-primary" onclick="registerSale()">Registrar venta</button>
+    </div>
+    <div class="notice">💡 Al registrar una venta, las existencias se actualizarán automáticamente.</div>
+  </div>
+</section>
+
+<section class="page" id="history">
+  <div class="section-title"><div><h2>Historial de ventas</h2><p>Consulta las operaciones registradas.</p></div></div>
+  <div class="table-panel"><div id="historyTable"></div></div>
+</section>
+
+<section class="page" id="about">
+  <div class="section-title"><div><h2>Información del sistema</h2><p>Acerca de Stockly.</p></div></div>
+  <div class="panel" style="max-width:650px;line-height:1.8">
+    <div class="brand" style="padding:0 0 18px"><div class="brand-icon">S</div>stockly.</div>
+    <h3 style="margin-bottom:10px">Sistema de inventario y ventas</h3>
+    <p style="font-size:12px;color:#777">Stockly es una aplicación web diseñada para facilitar la administración de productos, el control de existencias y el registro de ventas de una tienda minorista.</p>
+    <br><p style="font-size:12px"><b>Versión:</b> 1.0.0</p>
+    <p style="font-size:12px"><b>Tecnologías:</b> HTML5, CSS3 y JavaScript.</p>
+    <p style="font-size:12px"><b>Almacenamiento:</b> LocalStorage del navegador.</p>
+    <p style="font-size:12px"><b>Proyecto:</b> Saber Hacer – Unidad 2.</p>
+    <br><button class="btn btn-light" onclick="if(confirm('¿Deseas cargar los productos de demostración? Se reemplazarán los datos actuales.')){seed(true)}">Restaurar datos de ejemplo</button>
+  </div>
+</section>
+
+<div class="footer">STOCKLY © 2026 · Sistema de inventario y ventas</div>
+</main>
+</div>
+
+<div class="modal-bg" id="productModal">
+ <div class="modal">
+  <h3 id="modalTitle">Nuevo producto</h3><p>Completa los datos del artículo.</p>
+  <form id="productForm">
+   <div class="form-grid">
+    <div class="field full"><label>Nombre del producto</label><input id="pName" required placeholder="Ej. Audífonos Bluetooth"></div>
+    <div class="field"><label>Categoría</label><select id="pCategory"><option>Electrónica</option><option>Accesorios</option><option>Hogar</option><option>Alimentos</option><option>Otros</option></select></div>
+    <div class="field"><label>Icono</label><select id="pIcon"><option>📦</option><option>🎧</option><option>📱</option><option>⌚</option><option>💻</option><option>👕</option><option>🏠</option><option>🥤</option><option>🎮</option><option>🎒</option></select></div>
+    <div class="field"><label>Precio ($)</label><input id="pPrice" type="number" min="0.01" step="0.01" required placeholder="0.00"></div>
+    <div class="field"><label>Existencias</label><input id="pStock" type="number" min="0" step="1" required placeholder="0"></div>
+   </div>
+   <div class="modal-actions"><button type="button" class="btn btn-light" onclick="closeModal()">Cancelar</button><button class="btn btn-primary" type="submit">Guardar producto</button></div>
+  </form>
+ </div>
+</div>
+
+<script>
+const KEY='stockly_products_v1', SALES='stockly_sales_v1';
+let products=JSON.parse(localStorage.getItem(KEY)||'null');
+let sales=JSON.parse(localStorage.getItem(SALES)||'[]');
+let editing=null;
+
+function save(){
+ localStorage.setItem(KEY,JSON.stringify(products));
+ localStorage.setItem(SALES,JSON.stringify(sales));
+ renderAll();
+}
+function seed(force=false){
+ if(!force && products!==null)return;
+ products=[
+  {id:1,name:'Audífonos Bluetooth',category:'Electrónica',icon:'🎧',price:499,stock:15},
+  {id:2,name:'Smartwatch Deportivo',category:'Electrónica',icon:'⌚',price:899,stock:8},
+  {id:3,name:'Mochila Urbana',category:'Accesorios',icon:'🎒',price:350,stock:4},
+  {id:4,name:'Lámpara LED',category:'Hogar',icon:'🏠',price:220,stock:20},
+  {id:5,name:'Teclado Mecánico',category:'Electrónica',icon:'💻',price:750,stock:3}
+ ];
+ sales=[];
+ save();
+}
+if(products===null)seed();
+function money(n){return Number(n).toLocaleString('es-MX',{style:'currency',currency:'MXN'})}
+function navigate(page){
+ document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
+ document.getElementById(page).classList.add('active');
+ document.querySelectorAll('.nav').forEach(x=>x.classList.toggle('active',x.dataset.page===page));
+ renderAll();
+}
+document.querySelectorAll('.nav').forEach(b=>b.addEventListener('click',()=>navigate(b.dataset.page)));
+function status(stock){
+ return stock===0?'<span class="tag tag-out">Agotado</span>':stock<=5?'<span class="tag tag-low">Stock bajo</span>':'<span class="tag tag-good">Disponible</span>';
+}
+function tableHTML(items,actions=true){
+ if(!items.length)return '<div class="empty">📦 No hay productos registrados.</div>';
+ return `<table><thead><tr><th>PRODUCTO</th><th>CATEGORÍA</th><th>PRECIO</th><th>EXISTENCIAS</th><th>ESTADO</th>${actions?'<th>ACCIONES</th>':''}</tr></thead><tbody>${items.map(p=>`<tr><td><div class="product-name"><div class="product-icon">${p.icon}</div><strong>${esc(p.name)}</strong></div></td><td>${esc(p.category)}</td><td>${money(p.price)}</td><td><strong>${p.stock}</strong></td><td>${status(p.stock)}</td>${actions?`<td><div class="actions"><button class="action" onclick="editProduct(${p.id})">✎</button><button class="action" onclick="deleteProduct(${p.id})">✕</button></div></td>`:''}</tr>`).join('')}</tbody></table>`;
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function renderProducts(){
+ const q=(document.getElementById('productSearch')?.value||'').toLowerCase();
+ const cat=document.getElementById('categoryFilter')?.value||'';
+ const list=products.filter(p=>(p.name.toLowerCase().includes(q)||p.category.toLowerCase().includes(q))&&(!cat||p.category===cat));
+ document.getElementById('productTable').innerHTML=tableHTML(list);
+}
+function renderAll(){
+ const total=sales.reduce((a,s)=>a+s.total,0);
+ document.getElementById('statProducts').textContent=products.length;
+ document.getElementById('statSales').textContent=sales.length;
+ document.getElementById('statIncome').textContent=money(total);
+ document.getElementById('statLow').textContent=products.filter(p=>p.stock<=5).length;
+ document.getElementById('salesTotal').textContent=money(total);
+ document.getElementById('dashboardProducts').innerHTML=tableHTML(products.slice(0,4),false);
+ renderProducts();
+ renderSaleSelect();
+ renderHistory();
+ renderRecent();
+ renderChart();
+}
+function openProduct(){
+ editing=null;
+ document.getElementById('productForm').reset();
+ document.getElementById('modalTitle').textContent='Nuevo producto';
+ document.getElementById('productModal').classList.add('open');
+}
+function closeModal(){document.getElementById('productModal').classList.remove('open')}
+function editProduct(id){
+ const p=products.find(x=>x.id===id);if(!p)return;
+ editing=id;
+ document.getElementById('modalTitle').textContent='Editar producto';
+ document.getElementById('pName').value=p.name;
+ document.getElementById('pCategory').value=p.category;
+ document.getElementById('pIcon').value=p.icon;
+ document.getElementById('pPrice').value=p.price;
+ document.getElementById('pStock').value=p.stock;
+ document.getElementById('productModal').classList.add('open');
+}
+document.getElementById('productForm').addEventListener('submit',e=>{
+ e.preventDefault();
+ const data={name:document.getElementById('pName').value.trim(),category:document.getElementById('pCategory').value,icon:document.getElementById('pIcon').value,price:Number(document.getElementById('pPrice').value),stock:Number(document.getElementById('pStock').value)};
+ if(!data.name||data.price<=0||data.stock<0||!Number.isInteger(data.stock))return alert('Revisa los datos del producto.');
+ if(editing!==null){Object.assign(products.find(p=>p.id===editing),data);}
+ else{products.push({id:Date.now(),...data});}
+ closeModal();save();
+});
+function deleteProduct(id){
+ const p=products.find(x=>x.id===id);
+ if(!confirm(`¿Eliminar "${p.name}" del inventario?`))return;
+ products=products.filter(x=>x.id!==id);save();
+}
+function renderSaleSelect(){
+ const select=document.getElementById('saleProduct');
+ const available=products.filter(p=>p.stock>0);
+ select.innerHTML=available.length?available.map(p=>`<option value="${p.id}">${esc(p.name)} (${p.stock} disponibles)</option>`).join(''):'<option value="">No hay productos disponibles</option>';
+ updatePrice();
+}
+function updatePrice(){
+ const p=products.find(x=>x.id===Number(document.getElementById('saleProduct').value));
+ document.getElementById('salePrice').value=p?money(p.price):'';
+}
+document.getElementById('saleProduct').addEventListener('change',updatePrice);
+function registerSale(){
+ const id=Number(document.getElementById('saleProduct').value);
+ const qty=Number(document.getElementById('saleQty').value);
+ const p=products.find(x=>x.id===id);
+ if(!p)return alert('No hay productos disponibles.');
+ if(!Number.isInteger(qty)||qty<1)return alert('Ingresa una cantidad válida.');
+ if(qty>p.stock)return alert('No hay suficientes existencias.');
+ const total=p.price*qty;
+ p.stock-=qty;
+ sales.unshift({id:Date.now(),product:p.name,qty,price:p.price,total,date:new Date().toISOString()});
+ document.getElementById('saleQty').value=1;
+ save();
+ alert('¡Venta registrada correctamente!');
+}
+function renderHistory(){
+ const el=document.getElementById('historyTable');
+ if(!sales.length){el.innerHTML='<div class="empty">🛍️ Todavía no hay ventas registradas.</div>';return;}
+ el.innerHTML=`<table><thead><tr><th>FECHA</th><th>PRODUCTO</th><th>CANTIDAD</th><th>PRECIO</th><th>TOTAL</th></tr></thead><tbody>${sales.map(s=>`<tr><td>${new Date(s.date).toLocaleString('es-MX')}</td><td><strong>${esc(s.product)}</strong></td><td>${s.qty}</td><td>${money(s.price)}</td><td style="color:#16a477;font-weight:700">${money(s.total)}</td></tr>`).join('')}</tbody></table>`;
+}
+function renderRecent(){
+ const el=document.getElementById('recent');
+ el.innerHTML=sales.length?sales.slice(0,5).map(s=>`<div class="activity-item"><div class="activity-icon">🛍️</div><div class="activity-info"><strong>${esc(s.product)}</strong><small>${s.qty} unidad(es) · ${new Date(s.date).toLocaleDateString('es-MX')}</small></div><div class="activity-price">+${money(s.total)}</div></div>`).join(''):'<div class="empty">No hay actividad reciente.</div>';
+}
+function renderChart(){
+ const el=document.getElementById('chart');
+ const days=[];
+ for(let i=6;i>=0;i--){
+  const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-i);
+  const amount=sales.filter(s=>{const sd=new Date(s.date);return sd.toDateString()===d.toDateString()}).reduce((a,s)=>a+s.total,0);
+  days.push({label:d.toLocaleDateString('es-MX',{weekday:'short'}).slice(0,3),amount});
+ }
+ const max=Math.max(...days.map(d=>d.amount),1);
+ el.innerHTML=days.map(d=>`<div class="bar-group"><div class="bar" title="${money(d.amount)}" style="height:${Math.max(4,d.amount/max*125)}px"></div><div class="bar-label">${d.label}</div></div>`).join('');
+}
+renderAll();
+</script>
+</body>
+</html>
